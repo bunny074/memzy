@@ -293,11 +293,23 @@ const K=Math.max(0,CODES.indexOf(L)),D7=new Map(`اعمل حسابك|Create your
 كارت|cards|카드|枚|张|cartes|tarjetas|Karten|карточек|kart|carte|cartões|kartu|kaarten|thẻ
 للمراجعة|due|복습|復習|待复习|à réviser|por repasar|fällig|к повторению|tekrar|da ripassare|a revisar|perlu diulang|te herhalen|cần ôn`.split('\n').map(r=>{const c=r.split('|');return[c[0],c]}));
 const w=x=>D7.has(x)?D7.get(x)[K]:x;
+const SRC=document.currentScript.textContent,TK='memzy_tr_'+L,trQ=new Set();let T={},busy,failed;try{T=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
+function auto(x){if(!/[\u0621-\u064a]/.test(x))return x;const nums=x.match(/\d+/g)||[],key=x.replace(/\d+/g,'#');
+if(T[key]){let i=0;return T[key].replace(/#/g,()=>nums[i++]??'')}
+try{if(!key.split('#').every(p=>SRC.includes(p.trim()))||JSON.stringify(S).includes(JSON.stringify(x)))return x}catch(e){return x}
+if(!failed){trQ.add(key);if(!busy){busy=1;setTimeout(flush,300)}}return x}
+async function flush(){const list=[...trQ].slice(0,80);
+try{const r=await(await gemini()).generateContent(`Translate these app interface strings from Egyptian Arabic to ${NAMES[K]}. Keep emojis and # signs. Reply only with a JSON array of strings, same order and length.\n${JSON.stringify(list)}`);
+const t=r.response.text(),a=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));
+list.forEach((k,i)=>{trQ.delete(k);if(a[i])T[k]=a[i]});localStorage.setItem(TK,JSON.stringify(T));walk(document.body)}
+catch(e){failed=1;console.error(e)}
+busy=0;if(trQ.size&&!failed){busy=1;setTimeout(flush,300)}}
 function tr(t){const x=t.trim();if(!x||!K)return t;let m,o=x;
 if(D7.has(x))o=w(x);
 else if(m=x.match(/^🔥 أيام متتالية: (\d+)$/))o=`🔥 ${w('أيام متتالية')}: ${m[1]}`;
 else if(m=x.match(/^هدف النهارده: (\d+) من (\d+)$/))o=`${w('هدف النهارده')}: ${m[1]}/${m[2]}`;
 else if(m=x.match(/^(\d+) كارت، (\d+) للمراجعة$/))o=`${m[1]} ${w('كارت')} · ${m[2]} ${w('للمراجعة')}`;
+else o=auto(x);
 return o===x?t:t.replace(x,()=>o)}
 function walk(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))return;
 for(const a of ['placeholder','aria-label','title'])if(n.hasAttribute(a))n.setAttribute(a,tr(n.getAttribute(a)));n.childNodes.forEach(walk)}
@@ -338,13 +350,13 @@ function on(s,f){app.querySelectorAll(s).forEach((e,i)=>e.onclick=()=>f(e,i))}
 function mark(){const t=today();if(S.last!==t){const y=new Date(Date.now()-DAY).toLocaleDateString('en-CA');S.streak=S.last===y?S.streak+1:1;S.last=t;S.count=0}S.count++;(S.log=S.log||{})[t]=S.count;save();if(S.count===(S.goal||20))party()}
 async function scan(file){
 if(!file)return;const st=$('#st'),box=$('#csv');
-try{const sample=window.claude?await claude.use('sample'):null;
+try{const sample=getSample();
 if(!sample||!(await sample.limits()).images){st.textContent='قراءة الصور مش متاحة هنا';return}
 st.textContent='بقرا الصورة…';
 const r=await sample('استخرج الكلمات أو المصطلحات التعليمية من الصورة. اكتب كل واحدة في سطر بالشكل: الكلمة,معناها بالعربي (ولو الكلمة عربي اكتب معناها بالإنجليزي). لو الصورة فيها المعنى استخدمه. بدون أي كلام تاني. لو مفيش كلمات اكتب NONE.',{images:[file]});
 if(r.text.trim()==='NONE'){st.textContent='مفيش كلمات واضحة في الصورة';return}
 box.value=r.text.trim();box.rows=8;st.textContent='راجع الكلمات وعدّلها، وبعدين اضغط استيراد'}
-catch(x){st.textContent='معرفتش أقرا الصورة، جرّب تاني أو بصورة أوضح'}}
+catch(x){st.textContent='معرفتش أقرا الصورة: '+x.message}}
 function home(){
 const y=new Date(Date.now()-DAY).toLocaleDateString('en-CA'),alive=S.last===today()||S.last===y;
 const due=d=>d.c.filter(c=>c.due<=Date.now()),total=S.decks.reduce((n,d)=>n+due(d).length,0);
@@ -559,7 +571,7 @@ $('#gph').onchange=e=>gradePage(e.target.files);
 async function gradePage(files){
 const st=$('#gst'),out=$('#gres');
 if(!files||!files.length)return;
-try{const sample=window.claude?await claude.use('sample'):null;
+try{const sample=getSample();
 if(!sample||!(await sample.limits()).images){st.textContent='تصحيح الصور مش متاح هنا';return}
 st.textContent='بقرا الورقة وبصحح…';out.innerHTML='';
 const r=await sample('الصور فيها ورقة أسئلة محلولة (أسئلة مكتوبة مع إجابات الطالب). لكل سؤال اكتب سطر واحد بالشكل: رقم|نص السؤال|إجابة الطالب|الإجابة الصحيحة|ص أو غ. اكتب ص لو إجابة الطالب صح، وغ لو غلط، و؟ لو مش واضح. لو الطالب ماكتبش إجابة اكتب "من غير إجابة" في خانة إجابة الطالب واكتب غ. اكتب السؤال واللغة زي ما هم مكتوبين بالظبط. ابدأ بالأرقام بالإنجليزي. بدون أي كلام تاني.',{images:[...files]});
@@ -571,7 +583,7 @@ out.innerHTML=rows.map(p=>{const [n,q,given,correct,verdict='']=p;const good=isO
 const icon=good?'✅':bad?'❌':'❔';
 return `<div class="fix"><b dir="auto" style="color:${good?'var(--ok)':bad?'var(--red)':'inherit'}">${icon} ${esc(n)}. ${esc(q)}</b><div>إجابة الطالب: ${esc(given)||'من غير إجابة'}</div>${bad?`<div>الإجابة الصح: ${esc(correct)}</div>`:''}</div>`}).join('')+`<h2>النتيجة: ${ok} من ${judged}</h2><p>التصحيح من الذكاء الاصطناعي، راجع الإجابات المهمة بنفسك.</p>`;
 st.textContent='خلص التصحيح';
-}catch(x){st.textContent='معرفتش أقرا الصور، جرّب صورة أوضح'}
+}catch(x){st.textContent='معرفتش أقرا الصور: '+x.message}
 }
 function toast(t,fn){let x=document.getElementById('toast');if(!x){x=document.createElement('div');x.id='toast';document.body.append(x)}x.innerHTML='';const s=document.createElement('span');s.textContent=t;x.append(s);if(fn){const b=document.createElement('button');b.textContent='تراجع';b.onclick=()=>{fn();x.remove()};x.append(b)}clearTimeout(x._t);x._t=setTimeout(()=>x.remove(),5000)}
 function stats(){
@@ -792,6 +804,16 @@ const m=$('#mgb');if(m)m.onclick=()=>{const o=others[+$('#mg').value],at=S.decks
 cur.c=before.concat(o.c.filter(c=>!seen.has(c.f+'\u0000'+c.b)));S.decks.splice(at,1);save();deck();
 toast(`اتدمجت «${o.n}»`,()=>{cur.c=before;S.decks.splice(at,0,o);save();if(D===cur)deck()})}};
 (()=>{const o=document.createElement('div');o.id='intro';o.innerHTML=`<div dir="ltr">${[...'Memzy'].map((l,i)=>`<b style="--i:${i}">${l}</b>`).join('')}</div><p>اقلب، افتكر، اكسب ✨</p>`;document.body.append(o);const go=()=>{o.classList.add('out');setTimeout(()=>o.remove(),500)};o.onclick=go;setTimeout(go,2400)})();
+/* حط هنا مفتاح reCAPTCHA Enterprise (site key) بتاع App Check */
+const RC='';
+let gem;
+function gemini(){return gem||(gem=(async()=>{const u='https://www.gstatic.com/firebasejs/13.5.0/firebase-';
+const [A,G,C]=await Promise.all(['app','ai','app-check'].map(n=>import(u+n+'.js')));
+const a=A.initializeApp(FB,'ai');
+if(RC)C.initializeAppCheck(a,{provider:new C.ReCaptchaEnterpriseProvider(RC),isTokenAutoRefreshEnabled:true});
+return G.getGenerativeModel(G.getAI(a,{backend:new G.GoogleAIBackend()}),{model:'gemini-3.8-flash'})})().catch(e=>{gem=null;throw e}))}
+async function imgPart(f){const m=await createImageBitmap(f),k=Math.min(1,1600/Math.max(m.width,m.height)),v=document.createElement('canvas');v.width=m.width*k;v.height=m.height*k;const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,v.width,v.height);g.drawImage(m,0,0,v.width,v.height);return{inlineData:{mimeType:'image/jpeg',data:v.toDataURL('image/jpeg',.85).split(',')[1]}}}
+function getSample(){const f=async(p,{images})=>{const r=await(await gemini()).generateContent([p,...await Promise.all([...images].map(imgPart))]);return{text:r.response.text()}};f.limits=async()=>({images:true});return f}
 /* حط هنا بيانات مشروعك من Firebase */
 const FB={apiKey:'AIzaSyCjvI4McstfI4dz0mX1A9IyzJ5EnSrMsqE',authDomain:'memzy-ea18e.firebaseapp.com',projectId:'memzy-ea18e',appId:'1:875574377281:web:93f3bf6cfe7484ce3e7fc0'};
 const ready=!!(FB.apiKey&&window.firebase);
