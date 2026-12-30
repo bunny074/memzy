@@ -318,6 +318,8 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(walk))).observe(docu
 const pick=document.createElement('select');pick.setAttribute('aria-label','Language');pick.style.cssText='display:block;margin:8px auto';
 pick.innerHTML=CODES.map((c,i)=>`<option value="${c}"${i===K?' selected':''}>${NAMES[i]}</option>`).join('');
 pick.onchange=()=>{try{localStorage.setItem('memzy_lang',pick.value)}catch(e){}location.reload()};document.body.prepend(pick);
+const kb=document.createElement('button');kb.textContent='🔑 AI';kb.style.cssText='display:block;margin:8px auto';
+kb.onclick=()=>{const v=prompt('Groq API key (gsk_…)');if(v===null)return;const k=v.trim();if(k&&!k.startsWith('gsk_')){alert('gsk_…');return}try{k?localStorage.setItem('memzy_groq',k):localStorage.removeItem('memzy_groq')}catch(e){}location.reload()};pick.after(kb);
 const app=document.getElementById('app'),DAY=864e5;
 const today=()=>new Date().toLocaleDateString('en-CA');
 let S={decks:[{n:'إنجليزي أساسي',c:[['Apple','تفاحة'],['Book','كتاب'],['Water','مياه'],['House','بيت'],['Sun','شمس']].map(x=>({f:x[0],b:x[1],due:0,iv:0}))}],last:'',streak:0,count:0};
@@ -804,14 +806,65 @@ const m=$('#mgb');if(m)m.onclick=()=>{const o=others[+$('#mg').value],at=S.decks
 cur.c=before.concat(o.c.filter(c=>!seen.has(c.f+'\u0000'+c.b)));S.decks.splice(at,1);save();deck();
 toast(`اتدمجت «${o.n}»`,()=>{cur.c=before;S.decks.splice(at,0,o);save();if(D===cur)deck()})}};
 (()=>{const o=document.createElement('div');o.id='intro';o.innerHTML=`<div dir="ltr">${[...'Memzy'].map((l,i)=>`<b style="--i:${i}">${l}</b>`).join('')}</div><p>اقلب، افتكر، اكسب ✨</p>`;document.body.append(o);const go=()=>{o.classList.add('out');setTimeout(()=>o.remove(),500)};o.onclick=go;setTimeout(go,2400)})();
-/* حط هنا مفتاح reCAPTCHA Enterprise (site key) بتاع App Check */
-const RC='';
-let gem;
-function gemini(){return gem||(gem=(async()=>{const u='https://www.gstatic.com/firebasejs/13.5.0/firebase-';
-const [A,G,C]=await Promise.all(['app','ai','app-check'].map(n=>import(u+n+'.js')));
-const a=A.initializeApp(FB,'ai');
-if(RC)C.initializeAppCheck(a,{provider:new C.ReCaptchaEnterpriseProvider(RC),isTokenAutoRefreshEnabled:true});
-return G.getGenerativeModel(G.getAI(a,{backend:new G.GoogleAIBackend()}),{model:'gemini-3.8-flash'})})().catch(e=>{gem=null;throw e}))}
+/* مميزات الذكاء الاصطناعي */
+(()=>{const fab=document.createElement('button');fab.textContent='✨';fab.setAttribute('aria-label','AI');fab.style.cssText='position:fixed;bottom:16px;left:16px;z-index:50;font-size:24px';
+const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto;padding:16px;background:#fff;color:#14213d';
+box.innerHTML=`<button id="xC">إغلاق</button>
+<select id="xM"><option value="chat">اسأل المدرس</option><option value="essay">تصحيح مقال</option><option value="story">قصة أو حوار</option><option value="say">تقييم النطق</option><option value="explain">شرح قاعدة أو مصطلح</option><option value="words">اقترح ١٠ كلمات</option><option value="mine">قصة من كلماتك</option><option value="exam">امتحان من صورة</option><option value="hand">صحّح كتابتي</option><option value="lib">المكتبة والقارئ</option><option value="pdf">PDF لكروت</option><option value="draw">تدريب الكتابة</option><option value="cal">تقويم المذاكرة</option></select>
+<p id="xH"></p><textarea id="xI" rows="5" dir="auto" style="width:100%"></textarea>
+<input type="file" id="xF" accept="image/*" hidden><button id="xGo">ابعت</button> <button id="xMic">🎤 سجّل</button> <button id="xPlay">🔊 اسمع</button> <button id="xStop">⏹</button>
+<div id="xO" dir="auto" style="white-space:pre-wrap;margin-top:12px"></div>`;
+document.body.append(fab,box);
+const needImg=['exam','hand'],q=i=>box.querySelector('#'+i),hints={chat:'اكتب سؤالك',essay:'الصق المقال هنا',story:'اكتب موضوع القصة أو الكلمات اللي عايزها فيها',say:'اكتب جملة إنجليزي، اسمعها، وبعدين سجّلها',explain:'اكتب القاعدة أو المصطلح، أو ارفع صورة من الكتاب',words:'اكتب الموضوع، والكلمات هتتضاف في مجموعة جديدة',mine:'دوس ابعت وهعمل قصة من كروتك',exam:'ارفع صورة الدرس وهعملك امتحان',hand:'صوّر كتابتك بخط إيدك'};
+let log=[],last='';
+const mode=()=>{const m=q('xM').value;q('xH').textContent=hints[m];q('xGo').hidden=m==='say';q('xMic').hidden=m!=='say';q('xO').textContent='';last='';log=[];q('xI').value='';q('xF').value='';q('xF').hidden=![...needImg,'explain'].includes(m)};
+fab.onclick=()=>{box.hidden=false;mode()};q('xC').onclick=()=>{box.hidden=true;window.speechSynthesis?.cancel()};q('xM').onchange=mode;
+q('xGo').onclick=async()=>{const m=q('xM').value,f=q('xF').files[0],own=S.decks.flatMap(d=>d.c).slice(-8).map(c=>c.f).join(', '),t=m==='mine'?own:q('xI').value.trim();
+if(needImg.includes(m)?!f:!t&&!(m==='explain'&&f)){q('xO').textContent=hints[m];return}q('xGo').disabled=true;q('xO').textContent='…';
+const extra={explain:`Explain this rule or term simply in Egyptian Arabic with two examples and a memory trick. ${t}`,words:`Give 10 useful English words about "${t}". One per line as word,Arabic meaning. Nothing else.`,mine:`Write a short easy English story using these words: ${t}. Then add an Egyptian Arabic translation after a line containing only ---`,exam:`Make 5 multiple choice questions from the lesson in this image. Put the answer key at the end. ${t}`,hand:'Read the handwriting in this image, then correct the mistakes and explain them briefly in Egyptian Arabic.'};
+const p=extra[m]||(m==='chat'?`You are a friendly language tutor. Answer in the user's language, briefly.\n${log.join('\n')}\nUser: ${t}`:m==='essay'?`Correct this essay. Give the corrected text, then the main mistakes explained briefly in Egyptian Arabic, then a score out of 10.\n${t}`:`Write a short easy English story with a dialogue about: ${t}. Then add an Egyptian Arabic translation after a line containing only ---`);
+try{last=(await(await gemini()).generateContent(f&&!q('xF').hidden?[p,await imgPart(f)]:p)).response.text();q('xO').textContent=last;
+if(m==='words'){const c=last.split('\n').map(l=>l.split(/[,،]/).map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(x=>({f:x[0],b:x[1],due:0,iv:0}));if(c.length){S.decks.push({n:t,c});save();q('xO').textContent+=`\n\n✅ اتضافت مجموعة «${t}»`}}if(m==='chat'){log.push('User: '+t,'Tutor: '+last);log=log.slice(-8);q('xI').value=''}}catch(e){q('xO').textContent=e.message}q('xGo').disabled=false};
+q('xPlay').onclick=()=>{const m=q('xM').value,t=(m==='say'?q('xI').value:last.split('---')[0]).trim();if(t)say(t)};q('xStop').onclick=()=>window.speechSynthesis?.cancel();
+q('xMic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition,want=q('xI').value.trim();if(!want)return;if(!R){q('xO').textContent='التعرف على الصوت مش متاح على الجهاز ده';return}
+const r=new R();r.lang='en-US';q('xO').textContent='بسمعك…';
+r.onresult=e=>{const heard=e.results[0][0].transcript,norm=x=>x.toLowerCase().replace(/[^a-z' ]/g,'').split(/\s+/).filter(Boolean),a=norm(want),h=norm(heard),miss=a.filter(w=>{const i=h.indexOf(w);if(i<0)return true;h.splice(i,1);return false});
+q('xO').textContent=`${a.length?Math.round((a.length-miss.length)/a.length*100):0}%\n🎤 ${heard}${miss.length?'\n❌ '+miss.join(', '):' ✅'}`};
+r.onerror=()=>{q('xO').textContent='معرفتش أسمعك، جرّب تاني'};r.start()};
+const P=document.createElement('div');box.append(P);
+const btn=(t,f,el=P)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;el.append(b,' ');return b},out=t=>q('xO').textContent=t,ask=async p=>(await(await gemini()).generateContent(p)).response.text();
+async function toCards(name,text){out('…');try{const r=await ask('Pick up to 20 key study terms from this text. One per line as term,Arabic meaning (English meaning if the term is Arabic). Nothing else.\n'+text.slice(0,8000));
+const c=r.split('\n').map(l=>l.split(/[,،]/).map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(x=>({f:x[0],b:x[1],due:0,iv:0}));if(!c.length)return out(r);S.decks.push({n:name,c});save();out(`✅ اتضافت مجموعة «${name}»\n`+c.map(x=>x.f+' - '+x.b).join('\n'))}catch(e){out(e.message)}}
+function lib(){P.textContent='';btn('حفظ النص',()=>{const t=q('xI').value.trim();if(!t)return;(S.lib=S.lib||[]).push(t.slice(0,20000));save();lib()});
+btn('ترجم',async()=>{const t=q('xI').value.trim();if(!t)return;out('…');try{out(await ask('Translate to Egyptian Arabic (to English if it is Arabic):\n'+t.slice(0,8000)))}catch(e){out(e.message)}});
+btn('اعمل كروت',()=>{const t=q('xI').value.trim();if(t)toCards(t.slice(0,25),t)});
+(S.lib||[]).forEach((t,i)=>{const d=document.createElement('p');P.append(d);btn('📖 '+t.slice(0,30),()=>{q('xI').value=t;out('')},d);btn('حذف',()=>{S.lib.splice(i,1);save();lib()},d)})}
+function pdf(){P.textContent='';const f=document.createElement('input');f.type='file';f.accept='application/pdf';P.append(f);
+f.onchange=async()=>{const file=f.files[0];if(!file)return;out('…');try{const u='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf';
+if(!window.pdfjsLib)await new Promise((ok,no)=>{const x=document.createElement('script');x.src=u+'.min.js';x.onload=ok;x.onerror=no;document.head.append(x)});
+pdfjsLib.GlobalWorkerOptions.workerSrc=u+'.worker.min.js';const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let t='';
+for(let n=1;n<=Math.min(doc.numPages,10);n++)t+=(await(await doc.getPage(n)).getTextContent()).items.map(i=>i.str).join(' ')+'\n';
+if(!t.trim())return out('الملف ده صور ممسوحة ومفيهوش نص، صوّر الصفحة واستخدم قراءة الصور');toCards(file.name.replace(/\.pdf$/i,''),t)}catch(e){out('معرفتش أقرا الملف')}}}
+function draw(){P.textContent='';const c=document.createElement('canvas');c.width=c.height=320;c.style.cssText='display:block;width:100%;max-width:320px;border:2px solid #ccc;touch-action:none';const g=c.getContext('2d');
+const clear=()=>{g.fillStyle='#fff';g.fillRect(0,0,320,320);g.fillStyle='#ddd';g.textAlign='center';g.textBaseline='middle';const t=q('xI').value.trim().slice(0,8);g.font=`${Math.min(220,420/(t.length||1))}px sans-serif`;g.fillText(t,160,160)};
+let p;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
+c.onpointerdown=e=>{p=at(e);c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>p=null;c.onpointermove=e=>{if(!p)return;const n=at(e);g.strokeStyle='#14213d';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(...p);g.lineTo(...n);g.stroke();p=n};
+P.append(c);clear();q('xI').oninput=clear;btn('امسح',clear);
+btn('صحّح كتابتي',async()=>{out('…');try{out(await ask([`The grey guide is "${q('xI').value.trim()}". The dark strokes are the learner's handwriting. Judge them briefly in Egyptian Arabic with one tip.`,{inlineData:{mimeType:'image/png',data:c.toDataURL().split(',')[1]}}]))}catch(e){out(e.message)}})}
+function cal(){P.textContent='';const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center';
+for(let i=34;i>=0;i--){const d=new Date(Date.now()-i*DAY),n=(S.log||{})[d.toLocaleDateString('en-CA')]||0,x=document.createElement('div');x.textContent=d.getDate()+(n?` (${n})`:'');x.style.cssText=`padding:8px 0;border-radius:8px;background:${n?'#8e2d5a':'#eee'};color:${n?'#fff':'#14213d'}`;g.append(x)}P.append(g)}
+function panel(){const m=q('xM').value,pages={lib,pdf,draw,cal};P.textContent='';q('xI').oninput=null;const own=!!pages[m];
+q('xI').hidden=m==='cal'||m==='pdf';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
+q('xPlay').hidden=q('xStop').hidden=own;if(own)pages[m]()}
+q('xM').addEventListener('change',panel);fab.addEventListener('click',panel)})();
+/* مفتاح Groq بيتكتب من زرار 🔑 وبيتحفظ على الجهاز بس، متحطوش في الكود */
+function groqKey(){try{return localStorage.getItem('memzy_groq')||''}catch(e){return''}}
+async function gemini(){return{generateContent:async input=>{const key=groqKey();if(!key)throw Error('ضيف مفتاح Groq من زرار 🔑 فوق');
+const parts=[].concat(input),img=parts.length>1;
+const content=img?parts.map(p=>typeof p==='string'?{type:'text',text:p}:{type:'image_url',image_url:{url:`data:${p.inlineData.mimeType};base64,${p.inlineData.data}`}}):parts[0];
+const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:img?'qwen/qwen3.8-27b':'openai/gpt-oss-120b',messages:[{role:'user',content}],temperature:.3})});
+const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error?.message||'HTTP '+r.status);
+const t=(j.choices?.[0]?.message?.content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();return{response:{text:()=>t}}}}}
 async function imgPart(f){const m=await createImageBitmap(f),k=Math.min(1,1600/Math.max(m.width,m.height)),v=document.createElement('canvas');v.width=m.width*k;v.height=m.height*k;const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,v.width,v.height);g.drawImage(m,0,0,v.width,v.height);return{inlineData:{mimeType:'image/jpeg',data:v.toDataURL('image/jpeg',.85).split(',')[1]}}}
 function getSample(){const f=async(p,{images})=>{const r=await(await gemini()).generateContent([p,...await Promise.all([...images].map(imgPart))]);return{text:r.response.text()}};f.limits=async()=>({images:true});return f}
 /* حط هنا بيانات مشروعك من Firebase */
