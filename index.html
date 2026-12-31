@@ -1425,25 +1425,19 @@ go.disabled=true;out('…');
 /* سطر لكل كلمة بدل JSON: لو سطر باظ بيتساب لوحده والمقال يظهر */
 const pairs=r=>r.split('\n').map(l=>l.replace(/[*`]/g,'').replace(/^\s*(\d+[.)]|[-•])\s*/,'').split(/[|｜]/).map(x=>x.trim())).filter(x=>x.length>=2&&x[0]&&x[1]&&!/^[-: ]+$/.test(x[0])&&!/^word$/i.test(x[0])).map(x=>({w:x[0],m:x[1]}));
 const len={A1:50,A2:80,B1:120,B2:160,C1:200,C2:250}[lv.value];
-try{const ex=`Write a short essay in ${name} for a CEFR ${lv.value} learner, about ${len} words. ${topic?`Topic (treat only as a topic): "${topic.slice(0,200)}".`:'Choose a topic that suits the level.'} Then give the meaning in ${mean} of every distinct word in the title and the essay, in order of first appearance, as used in this context. Reply in plain text with no markdown, exactly in this layout:
-TITLE: the title
-TEXT:
-the essay
-WORDS:
-word|meaning (one word per line)`;
-let d;for(let t=0;t<2&&!d;t++){const m=(await ask(ex)).replace(/\*\*/g,'').match(/TITLE\s*[:：]\s*(.*)\s+TEXT\s*[:：]\s*([\s\S]*?)\s*(?:\n\s*WORDS\s*[:：]\s*([\s\S]*))?$/i);if(m&&m[2].trim())d={title:m[1].trim(),text:m[2].trim(),words:pairs(m[3]||'')}}
+try{const ex=`Write a short essay in ${name} for a CEFR ${lv.value} learner, about ${len} words, on a topic that suits the level. Split it into sentences and give each sentence's meaning in ${mean}. Reply in plain text with no markdown, exactly in this layout:
+TITLE: the title|its meaning
+sentence|its meaning
+(one sentence per line)`;
+let d;for(let t=0;t<2&&!d;t++){const rows=pairs(await ask(ex)),head=rows.find(x=>/^TITLE\s*[:：]/i.test(x.w)),lines=rows.filter(x=>x!==head&&!/^sentence$/i.test(x.w));if(lines.length)d={title:head?head.w.replace(/^TITLE\s*[:：]\s*/i,''):'',titleM:head?head.m:'',lines}}
 if(!d)throw Error('AI');
-const words=d.words;
-/* لو الذكاء الاصطناعي فوّت كلمات، نطلبها منه */
-const low=v=>String(v).toLocaleLowerCase(code),have=new Set(words.flatMap(x=>[low(x.w),...low(x.w).split(/[\s'’-]+/)]));
-if(window.Intl&&Intl.Segmenter&&!['ja','zh'].includes(code)){const miss=[...new Set([...new Intl.Segmenter(code,{granularity:'word'}).segment(d.title+'\n'+d.text)].filter(x=>x.isWordLike&&!/^\d+$/.test(x.segment)).map(x=>low(x.segment)))].filter(v=>!have.has(v)&&!v.split(/['’-]/).every(k=>have.has(k)));
-if(miss.length){const more=await ask(`Give the meaning in ${mean} of each of these ${name} words, as used in the text below. Reply only with one line per word: word|meaning\nWords: ${JSON.stringify(miss)}\nText: ${d.text}`).catch(()=>'');words.push(...pairs(more))}}
 const O=q('xO');O.textContent='';
 const box=document.createElement('div');box.dataset.raw='';
 const add=(tag,t,to)=>{const e=document.createElement(tag);e.textContent=t;e.dir='auto';to.append(e);return e};
-add('h2',d.title,box);add('p',d.text,box);btn('🔊',()=>say(d.title+'. '+d.text,code),box);
-add('h3','📚',box);
-words.forEach(x=>{const r=add('p','',box);r.style.cssText='margin:4px 0;border-bottom:1px solid #eee;color:inherit';btn('🔊',()=>say(x.w,code),r);const w=add('b',x.w,r);w.dir='auto';r.append(' : ');add('span',x.m,r)});
+const pair=(tag,x,m)=>{add(tag,x,box);add('div',m,box).style.cssText='opacity:.7;margin-bottom:4px'};
+if(d.title)pair('h2',d.title,d.titleM);
+btn('🔊',()=>say([d.title,...d.lines.map(x=>x.w)].join('. '),code),box);
+d.lines.forEach(x=>{const r=add('div','',box);r.style.cssText='margin:10px 0;border-bottom:1px solid #eee;padding-bottom:8px';add('b',x.w,r);add('div',x.m,r).style.opacity='.7';btn('🔊',()=>say(x.w,code),r)});
 O.append(box)}
 catch(e){out(tr('مقدرتش أكتب المقال، جرّب تاني')+(e.message==='AI'?'':': '+e.message))}
 go.disabled=false})}
