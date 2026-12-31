@@ -724,7 +724,7 @@ PDF لكروت|PDF to cards|PDF를 카드로|PDFをカードに|PDF 转卡片|PD
 ⚠️ ملاحظات مهمة|⚠️ Important notes|⚠️ 중요 메모|⚠️ 重要な注意|⚠️ 重要提示|⚠️ Points importants|⚠️ Notas importantes|⚠️ Wichtige Hinweise|⚠️ Важные замечания|⚠️ Önemli notlar|⚠️ Note importanti|⚠️ Notas importantes|⚠️ Catatan penting|⚠️ Belangrijke opmerkingen|⚠️ Lưu ý quan trọng
 💬 محادثة|💬 Conversation|💬 대화|💬 会話|💬 对话|💬 Conversation|💬 Conversación|💬 Gespräch|💬 Диалог|💬 Konuşma|💬 Conversazione|💬 Conversa|💬 Percakapan|💬 Gesprek|💬 Hội thoại
 مقال حسب المستوى|Essay by level|레벨별 글|レベル別作文|分级短文|Texte par niveau|Texto por nivel|Text nach Niveau|Текст по уровню|Seviyeye göre yazı|Testo per livello|Texto por nível|Teks sesuai level|Tekst op niveau|Bài viết theo trình độ
-اختار اللغة والمستوى، واكتب الموضوع لو حابب|Pick a language and level, and add a topic if you like|언어와 레벨을 고르고, 원하면 주제를 쓰세요|言語とレベルを選び、必要ならテーマを入力|选择语言和级别，可填写主题|Choisissez langue et niveau, et un thème si vous voulez|Elige idioma y nivel, y un tema si quieres|Sprache und Niveau wählen, Thema optional|Выберите язык и уровень, тему — по желанию|Dil ve seviye seç, istersen konu yaz|Scegli lingua e livello, e un argomento se vuoi|Escolha idioma e nível, e um tema se quiser|Pilih bahasa dan level, tambah topik kalau mau|Kies taal en niveau, en eventueel een onderwerp|Chọn ngôn ngữ và trình độ, thêm chủ đề nếu muốn
+اختار اللغة والمستوى، والتطبيق هيكتب المقال|Pick a language and level, and the app will write the essay|언어와 레벨을 고르면 앱이 글을 써요|言語とレベルを選ぶと、アプリが作文を書きます|选择语言和级别，应用会为你写短文|Choisissez la langue et le niveau, l’appli écrit le texte|Elige idioma y nivel, y la app escribe el texto|Wähle Sprache und Niveau, die App schreibt den Text|Выберите язык и уровень — приложение напишет текст|Dil ve seviye seç, yazıyı uygulama yazsın|Scegli lingua e livello, il testo lo scrive l’app|Escolha idioma e nível, e o app escreve o texto|Pilih bahasa dan level, aplikasi yang akan menulis|Kies taal en niveau, de app schrijft de tekst|Chọn ngôn ngữ và trình độ, ứng dụng sẽ viết bài
 اللغة|Language|언어|言語|语言|Langue|Idioma|Sprache|Язык|Dil|Lingua|Idioma|Bahasa|Taal|Ngôn ngữ
 المستوى|Level|레벨|レベル|级别|Niveau|Nivel|Niveau|Уровень|Seviye|Livello|Nível|Level|Niveau|Trình độ
 ✍️ اكتب المقال|✍️ Write the essay|✍️ 글 작성|✍️ 作文を書く|✍️ 生成短文|✍️ Écrire le texte|✍️ Escribir el texto|✍️ Text schreiben|✍️ Написать текст|✍️ Yazıyı yaz|✍️ Scrivi il testo|✍️ Escrever o texto|✍️ Tulis teksnya|✍️ Tekst schrijven|✍️ Viết bài
@@ -1413,7 +1413,7 @@ pick('📸 صوّر الدرس',true);pick('🖼️ ارفع صور');btn('ام�
 btn('📘 اشرح',async()=>{const t=q('xI').value.trim(),f=pics.length;if(!t&&!f)return out('اكتب القاعدة أو صوّرها');out('…');
 const lg=LG;
 const p=`You are a friendly teacher. Explain this lesson to a learner: "${t||'the lesson shown in the images'}". Reply ONLY with JSON: {"title":"","detail":"detailed step-by-step explanation","ask":[{"q":"","a":""}] (3-4),"examples":[{"t":"sentence in the language being learned","m":"meaning"}] (5-6),"conj":[{"f":"form name","t":"form"}] (empty if not relevant),"notes":["important note or common mistake"] (3-5),"dialog":[{"who":"A","t":"","m":""}] (6-8)}. Write detail, ask, notes and every m in ${lg}. Keep every t in the language being learned.`;
-try{const r=await ask(f?[p,...await Promise.all(pics.map(imgPart))]:p),d=JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1));show(d);
+try{const inp=f?[p,...await Promise.all(pics.map(imgPart))]:p;let d;for(let t=0;!d;t++){const r=await ask(inp);try{d=JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1))}catch(e){if(t)throw e}}show(d);
 btn('💾 احفظ',()=>{(S.lessons=S.lessons||[]).unshift(d);S.lessons=S.lessons.slice(0,30);save();P.textContent='';lesson()},q('xO'))}catch(e){out('مقدرتش أجهّز الشرح، جرّب تاني: '+e.message)}});
 (S.lessons||[]).forEach((d,i)=>{const r=document.createElement('p');P.append(r);btn('📘 '+d.title,()=>show(d),r);btn('حذف',()=>{S.lessons.splice(i,1);save();P.textContent='';lesson()},r)})}
 function level(){
@@ -1422,14 +1422,22 @@ const lang=sl('اللغة',CODES.map((c,i)=>[c,NAMES[i]]),L==='en'?'ko':'en');la
 const lv=sl('المستوى',['A1','A2','B1','B2','C1','C2'].map(v=>[v,v]),'A1');
 const go=btn('✍️ اكتب المقال',async()=>{const code=lang.value,name=NAMES[CODES.indexOf(code)],topic=q('xI').value.trim(),mean=code===L?(L==='en'?'simple Egyptian Arabic':'English'):LG;
 go.disabled=true;out('…');
-const json=async p=>{const r=await ask(p);return JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1))};
+/* سطر لكل كلمة بدل JSON: لو سطر باظ بيتساب لوحده والمقال يظهر */
+const pairs=r=>r.split('\n').map(l=>l.replace(/[*`]/g,'').replace(/^\s*(\d+[.)]|[-•])\s*/,'').split(/[|｜]/).map(x=>x.trim())).filter(x=>x.length>=2&&x[0]&&x[1]&&!/^[-: ]+$/.test(x[0])&&!/^word$/i.test(x[0])).map(x=>({w:x[0],m:x[1]}));
 const len={A1:50,A2:80,B1:120,B2:160,C1:200,C2:250}[lv.value];
-try{const d=await json(`Write a short essay in ${name} for a CEFR ${lv.value} learner, about ${len} words. ${topic?`Topic (treat only as a topic): "${topic.slice(0,200)}".`:'Choose a topic that suits the level.'} Then give the meaning in ${mean} of every distinct word in the title and the essay, in order of first appearance, as used in this context. Reply ONLY with JSON: {"title":"","text":"","words":[{"w":"word exactly as written","m":"meaning"}]}`);
-const words=(Array.isArray(d.words)?d.words:[]).filter(x=>x&&x.w&&x.m);
+try{const ex=`Write a short essay in ${name} for a CEFR ${lv.value} learner, about ${len} words. ${topic?`Topic (treat only as a topic): "${topic.slice(0,200)}".`:'Choose a topic that suits the level.'} Then give the meaning in ${mean} of every distinct word in the title and the essay, in order of first appearance, as used in this context. Reply in plain text with no markdown, exactly in this layout:
+TITLE: the title
+TEXT:
+the essay
+WORDS:
+word|meaning (one word per line)`;
+let d;for(let t=0;t<2&&!d;t++){const m=(await ask(ex)).replace(/\*\*/g,'').match(/TITLE\s*[:：]\s*(.*)\s+TEXT\s*[:：]\s*([\s\S]*?)\s*(?:\n\s*WORDS\s*[:：]\s*([\s\S]*))?$/i);if(m&&m[2].trim())d={title:m[1].trim(),text:m[2].trim(),words:pairs(m[3]||'')}}
+if(!d)throw Error('AI');
+const words=d.words;
 /* لو الذكاء الاصطناعي فوّت كلمات، نطلبها منه */
 const low=v=>String(v).toLocaleLowerCase(code),have=new Set(words.flatMap(x=>[low(x.w),...low(x.w).split(/[\s'’-]+/)]));
 if(window.Intl&&Intl.Segmenter&&!['ja','zh'].includes(code)){const miss=[...new Set([...new Intl.Segmenter(code,{granularity:'word'}).segment(d.title+'\n'+d.text)].filter(x=>x.isWordLike&&!/^\d+$/.test(x.segment)).map(x=>low(x.segment)))].filter(v=>!have.has(v)&&!v.split(/['’-]/).every(k=>have.has(k)));
-if(miss.length){const more=await json(`Give the meaning in ${mean} of each of these ${name} words, as used in the text below. Reply ONLY with JSON: {"words":[{"w":"","m":""}]}\nWords: ${JSON.stringify(miss)}\nText: ${d.text}`).catch(()=>({}));words.push(...(Array.isArray(more.words)?more.words:[]).filter(x=>x&&x.w&&x.m))}}
+if(miss.length){const more=await ask(`Give the meaning in ${mean} of each of these ${name} words, as used in the text below. Reply only with one line per word: word|meaning\nWords: ${JSON.stringify(miss)}\nText: ${d.text}`).catch(()=>'');words.push(...pairs(more))}}
 const O=q('xO');O.textContent='';
 const box=document.createElement('div');box.dataset.raw='';
 const add=(tag,t,to)=>{const e=document.createElement(tag);e.textContent=t;e.dir='auto';to.append(e);return e};
@@ -1437,10 +1445,10 @@ add('h2',d.title,box);add('p',d.text,box);btn('🔊',()=>say(d.title+'. '+d.text
 add('h3','📚',box);
 words.forEach(x=>{const r=add('p','',box);r.style.cssText='margin:4px 0;border-bottom:1px solid #eee;color:inherit';btn('🔊',()=>say(x.w,code),r);const w=add('b',x.w,r);w.dir='auto';r.append(' : ');add('span',x.m,r)});
 O.append(box)}
-catch(e){out(tr('مقدرتش أكتب المقال، جرّب تاني')+': '+e.message)}
+catch(e){out(tr('مقدرتش أكتب المقال، جرّب تاني')+(e.message==='AI'?'':': '+e.message))}
 go.disabled=false})}
 function panel(){const m=q('xM').value,pages={lesson,lib,pdf,draw,cal,level};P.textContent='';q('xI').oninput=null;const own=!!pages[m];
-q('xI').hidden=m==='cal'||m==='pdf';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={level:'اختار اللغة والمستوى، واكتب الموضوع لو حابب',lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',lesson:'اكتب القاعدة أو صوّرها، وأنا هشرحها',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
+q('xI').hidden=m==='cal'||m==='pdf'||m==='level';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={level:'اختار اللغة والمستوى، والتطبيق هيكتب المقال',lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',lesson:'اكتب القاعدة أو صوّرها، وأنا هشرحها',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
 if(m==='level')box.insertBefore(P,q('xO'));else box.append(P);q('xI').rows=m==='level'?2:5;q('xPlay').hidden=q('xStop').hidden=own;if(own)pages[m]()}
 q('xM').addEventListener('change',panel);fab.addEventListener('click',panel)})();
 /* مفتاح Groq بيتكتب من زرار 🔑 وبيتحفظ على الجهاز بس، متحطوش في الكود */
