@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta name="referrer" content="same-origin"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Memzy</title>
 <meta name="claude:search" content="تطبيق كروت تعليمية عربي يجمع التكرار المتباعد مثل Anki وأوضاع اللعب مثل Quizlet: مراجعة، اختيار من متعدد، كتابة، وتوصيل.">
@@ -346,7 +346,12 @@ const r=Math.random()*(window.speechSynthesis?3:2)|0;
 return r===0&&new Set(D.c.map(A)).size>1?quiz(q,i,s):write(q,i,s,r===2)}
 const PACKS={'أفعال':'Eat,ياكل|Drink,يشرب|Go,يروح|Come,ييجي|Read,يقرا|Write,يكتب|Sleep,ينام|Play,يلعب','أكل':'Bread,عيش|Rice,رز|Milk,لبن|Egg,بيضة|Meat,لحمة|Fish,سمك|Fruit,فاكهة|Cheese,جبنة','سفر':'Airport,مطار|Ticket,تذكرة|Passport,جواز سفر|Hotel,فندق|Bag,شنطة|Train,قطر|Map,خريطة|Taxi,تاكسي'};
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const m=new Image();m.onerror=no;m.onload=()=>{const k=Math.min(1,320/Math.max(m.width,m.height)),v=document.createElement('canvas');v.width=m.width*k;v.height=m.height*k;const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,v.width,v.height);g.drawImage(m,0,0,v.width,v.height);ok(v.toDataURL('image/jpeg',.7))};m.src=r.result};r.readAsDataURL(file)})}
-function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'ar-EG':'en-US';u.rate=S.rate||1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* تطبيقات WebView على أندرويد (زي Median) مفيهاش speechSynthesis، فبنشغّل ملف صوت من النت */
+let snd;
+function sayOnline(t){const l=/[\uAC00-\uD7AF]/.test(t)?'ko':/[\u3040-\u30FF]/.test(t)?'ja':/[\u4E00-\u9FFF]/.test(t)?'zh-CN':/[\u0600-\u06FF]/.test(t)?'ar':/[\u0400-\u04FF]/.test(t)?'ru':'en';
+const parts=String(t).match(/[\s\S]{1,180}(\s|$)|[\s\S]{1,180}/g)||[];if(snd)snd.pause();const a=snd=new Audio();let i=0;
+const next=()=>{if(i>=parts.length||a!==snd)return;a.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+l+'&q='+encodeURIComponent(parts[i++].trim());a.playbackRate=S.rate||1;a.play().catch(()=>{})};a.onended=next;next()}
+function say(t){if(!window.speechSynthesis)return sayOnline(t);try{const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'ar-EG':'en-US';u.rate=S.rate||1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function view(h){app.innerHTML=h;scrollTo(0,0)}
 function on(s,f){app.querySelectorAll(s).forEach((e,i)=>e.onclick=()=>f(e,i))}
 function mark(){const t=today();if(S.last!==t){const y=new Date(Date.now()-DAY).toLocaleDateString('en-CA');S.streak=S.last===y?S.streak+1:1;S.last=t;S.count=0}S.count++;(S.log=S.log||{})[t]=S.count;save();if(S.count===(S.goal||20))party()}
@@ -822,14 +827,14 @@ document.body.append(fab,box);
 const needImg=['exam','hand'],q=i=>box.querySelector('#'+i),hints={chat:'اكتب سؤالك',essay:'الصق المقال هنا',story:'اكتب موضوع القصة أو الكلمات اللي عايزها فيها',say:'اكتب جملة إنجليزي، اسمعها، وبعدين سجّلها',explain:'اكتب القاعدة أو المصطلح، أو ارفع صورة من الكتاب',words:'اكتب الموضوع، والكلمات هتتضاف في مجموعة جديدة',mine:'دوس ابعت وهعمل قصة من كروتك',exam:'ارفع صورة الدرس وهعملك امتحان',hand:'صوّر كتابتك بخط إيدك'};
 let log=[],last='';
 const mode=()=>{const m=q('xM').value;q('xH').textContent=hints[m];q('xGo').hidden=m==='say';q('xMic').hidden=m!=='say';q('xO').textContent='';last='';log=[];q('xI').value='';q('xF').value='';q('xF').hidden=![...needImg,'explain'].includes(m)};
-fab.onclick=()=>{box.hidden=false;mode()};q('xC').onclick=()=>{box.hidden=true;window.speechSynthesis?.cancel()};q('xM').onchange=mode;
+fab.onclick=()=>{box.hidden=false;mode()};q('xC').onclick=()=>{box.hidden=true;(window.speechSynthesis?.cancel(),snd?.pause())};q('xM').onchange=mode;
 q('xGo').onclick=async()=>{const m=q('xM').value,f=q('xF').files[0],own=S.decks.flatMap(d=>d.c).slice(-8).map(c=>c.f).join(', '),t=m==='mine'?own:q('xI').value.trim();
 if(needImg.includes(m)?!f:!t&&!(m==='explain'&&f)){q('xO').textContent=hints[m];return}q('xGo').disabled=true;q('xO').textContent='…';
 const extra={explain:`Explain this rule or term simply in Egyptian Arabic with two examples and a memory trick. ${t}`,words:`Give 10 useful English words about "${t}". One per line as word,Arabic meaning. Nothing else.`,mine:`Write a short easy English story using these words: ${t}. Then add an Egyptian Arabic translation after a line containing only ---`,exam:`Make 5 multiple choice questions from the lesson in this image. Put the answer key at the end. ${t}`,hand:'Read the handwriting in this image, then correct the mistakes and explain them briefly in Egyptian Arabic.'};
 const p=extra[m]||(m==='chat'?`You are a friendly language tutor. Answer in the user's language, briefly.\n${log.join('\n')}\nUser: ${t}`:m==='essay'?`Correct this essay. Give the corrected text, then the main mistakes explained briefly in Egyptian Arabic, then a score out of 10.\n${t}`:`Write a short easy English story with a dialogue about: ${t}. Then add an Egyptian Arabic translation after a line containing only ---`);
 try{last=(await(await gemini()).generateContent(f&&!q('xF').hidden?[p,await imgPart(f)]:p)).response.text();q('xO').textContent=last;
 if(m==='words'){const c=last.split('\n').map(l=>l.split(/[,،]/).map(x=>x.trim())).filter(x=>x[0]&&x[1]).map(x=>({f:x[0],b:x[1],due:0,iv:0}));if(c.length){S.decks.push({n:t,c});save();q('xO').textContent+=`\n\n✅ اتضافت مجموعة «${t}»`}}if(m==='chat'){log.push('User: '+t,'Tutor: '+last);log=log.slice(-8);q('xI').value=''}}catch(e){q('xO').textContent=e.message}q('xGo').disabled=false};
-q('xPlay').onclick=()=>{const m=q('xM').value,t=(m==='say'?q('xI').value:last.split('---')[0]).trim();if(t)say(t)};q('xStop').onclick=()=>window.speechSynthesis?.cancel();
+q('xPlay').onclick=()=>{const m=q('xM').value,t=(m==='say'?q('xI').value:last.split('---')[0]).trim();if(t)say(t)};q('xStop').onclick=()=>(window.speechSynthesis?.cancel(),snd?.pause());
 q('xMic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition,want=q('xI').value.trim();if(!want)return;if(!R){q('xO').textContent='التعرف على الصوت مش متاح على الجهاز ده';return}
 const r=new R();r.lang='en-US';q('xO').textContent='بسمعك…';
 r.onresult=e=>{const heard=e.results[0][0].transcript,norm=x=>x.toLowerCase().replace(/[^a-z' ]/g,'').split(/\s+/).filter(Boolean),a=norm(want),h=norm(heard),miss=a.filter(w=>{const i=h.indexOf(w);if(i<0)return true;h.splice(i,1);return false});
