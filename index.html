@@ -418,7 +418,7 @@ view(`<button id="back">رجوع</button><h1>${esc(D.n)}</h1>${tagSel()}
 <label class="rev"><input type="checkbox" id="tm"${S.timer?' checked':''}> ⏱️ ١٠ ثواني لكل سؤال</label>
 <p id="msg" class="bad" role="status"></p>
 <div class="tools acts">
-<details class="new" id="addbox"><summary aria-label="كارت جديد" title="كارت جديد">➕</summary><input id="f" placeholder="وش الكارت (السؤال)"><input id="b" placeholder="ضهر الكارت (الإجابة)"><input id="ex" placeholder="جملة مثال (اختياري)" dir="auto"><input id="tg" placeholder="الفئة (اختياري)"><label class="scan"><span id="pn">🖼️ ضيف صورة</span><input id="pic" type="file" accept="image/*" hidden></label><label class="pic" id="nopw" hidden><input type="checkbox" id="nopic"> شيل الصورة الحالية</label><label class="scan"><span id="pn2">🖼️ صورة للسؤال</span><input id="fpic" type="file" accept="image/*" hidden></label><label class="pic" id="nofpw" hidden><input type="checkbox" id="nofpic"> شيل صورة السؤال</label><button class="p" id="add">إضافة كارت</button><h2>📥 استيراد كلمات</h2><label class="scan">📷 استخراج كلمات من صورة<input type="file" id="img" accept="image/*" hidden></label><p id="st" role="status"></p><textarea id="csv" rows="3" placeholder="كل سطر: سؤال,إجابة"></textarea><label class="scan">📄 ارفع ملف CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv" hidden></label><button id="imp">استيراد</button></details>
+<details class="new" id="addbox"><summary aria-label="كارت جديد" title="كارت جديد">➕</summary><input id="f" placeholder="وش الكارت (السؤال)"><input id="b" placeholder="ضهر الكارت (الإجابة)"><input id="ex" placeholder="جملة مثال (اختياري)" dir="auto"><input id="tg" placeholder="الفئة (اختياري)"><label class="scan"><span id="pn">🖼️ ضيف صورة</span><input id="pic" type="file" accept="image/*" hidden></label><label class="pic" id="nopw" hidden><input type="checkbox" id="nopic"> شيل الصورة الحالية</label><label class="scan"><span id="pn2">🖼️ صورة للسؤال</span><input id="fpic" type="file" accept="image/*" hidden></label><label class="pic" id="nofpw" hidden><input type="checkbox" id="nofpic"> شيل صورة السؤال</label><button class="p" id="add">إضافة كارت</button><h2>📥 استيراد كلمات</h2><label class="scan">📸 صوّر بالكاميرا<input type="file" id="cam" accept="image/*" capture="environment" hidden></label><label class="scan">📷 استخراج كلمات من صورة<input type="file" id="img" accept="image/*" hidden></label><p id="st" role="status"></p><textarea id="csv" rows="3" placeholder="كل سطر: سؤال,إجابة"></textarea><label class="scan">📄 ارفع ملف CSV<input type="file" id="csvf" accept=".csv,.txt,text/csv" hidden></label><button id="imp">استيراد</button></details>
 
 <details class="new"><summary aria-label="تغيير اسم المجموعة" title="تغيير الاسم">✏️</summary><input id="nm" value="${esc(D.n)}" aria-label="اسم المجموعة"><button id="ren">حفظ الاسم</button></details>
 <button id="csvx" aria-label="تصدير للإكسل أو Anki" title="تصدير للإكسل أو Anki">⬇️</button><button id="share" aria-label="شارك المجموعة" title="شارك المجموعة">📤</button>
@@ -455,7 +455,7 @@ let E;
 on('.fav',(e,i)=>{const c=D.c[i];c.fav=!c.fav;e.textContent=c.fav?'⭐':'☆';e.setAttribute('aria-pressed',c.fav);save()});
 on('.spk',(e,i)=>say(D.c[i].f));
 on('.ed',(e,i)=>{E=D.c[i];$('#f').value=E.f;$('#addbox').open=true;$('#b').value=E.b;$('#ex').value=E.ex||'';$('#tg').value=E.tag||'';$('#nopw').hidden=!E.img;$('#nofpw').hidden=!E.fimg;$('#add').textContent='حفظ التعديل';$('#f').focus()});
-$('#img').onchange=e=>scan(e.target.files[0]);
+$('#img').onchange=e=>scan(e.target.files[0]);$('#cam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scan(f)};
 on('#imp',()=>{const rows=parseCSV($('#csv').value);let n=0;rows.forEach(r=>{if(!r[0]||!r[1])return;if(/^(front|question|سؤال)$/i.test(r[0].trim()))return;D.c.push({f:r[0].trim(),b:r[1].trim(),ex:(r[2]||'').trim(),tag:(r[3]||'').trim(),due:0,iv:0});n++});if(n){save();deck()}else $('#msg').textContent='اكتب كل سطر بالشكل ده: سؤال,إجابة أو ارفع ملف CSV'});
 on('.del',(e,i)=>{const dd=D,c=D.c.splice(i,1)[0];save();deck();toast('اتحذف الكارت',()=>{dd.c.splice(i,0,c);save();if(D===dd)deck()})});
 on('#rm',()=>{const idx=S.decks.indexOf(D),dd=D;S.decks.splice(idx,1);save();home();toast('اتحذفت المجموعة',()=>{S.decks.splice(idx,0,dd);save();home()})});
@@ -814,7 +814,7 @@ toast(`اتدمجت «${o.n}»`,()=>{cur.c=before;S.decks.splice(at,0,o);save();
 (()=>{const fab=document.createElement('button');fab.textContent='✨';fab.setAttribute('aria-label','AI');fab.style.cssText='position:fixed;bottom:16px;left:16px;z-index:50;font-size:24px';
 const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto;padding:16px;background:#fff;color:#14213d';
 box.innerHTML=`<button id="xC">إغلاق</button>
-<select id="xM"><option value="chat">اسأل المدرس</option><option value="essay">تصحيح مقال</option><option value="story">قصة أو حوار</option><option value="say">تقييم النطق</option><option value="explain">شرح قاعدة أو مصطلح</option><option value="words">اقترح ١٠ كلمات</option><option value="mine">قصة من كلماتك</option><option value="exam">امتحان من صورة</option><option value="hand">صحّح كتابتي</option><option value="lib">المكتبة والقارئ</option><option value="pdf">PDF لكروت</option><option value="draw">تدريب الكتابة</option><option value="cal">تقويم المذاكرة</option></select>
+<select id="xM"><option value="chat">اسأل المدرس</option><option value="essay">تصحيح مقال</option><option value="story">قصة أو حوار</option><option value="say">تقييم النطق</option><option value="explain">شرح قاعدة أو مصطلح</option><option value="words">اقترح ١٠ كلمات</option><option value="mine">قصة من كلماتك</option><option value="exam">امتحان من صورة</option><option value="hand">صحّح كتابتي</option><option value="lesson">شرح درس</option><option value="lib">المكتبة والقارئ</option><option value="pdf">PDF لكروت</option><option value="draw">تدريب الكتابة</option><option value="cal">تقويم المذاكرة</option></select>
 <p id="xH"></p><textarea id="xI" rows="5" dir="auto" style="width:100%"></textarea>
 <input type="file" id="xF" accept="image/*" hidden><button id="xGo">ابعت</button> <button id="xMic">🎤 سجّل</button> <button id="xPlay">🔊 اسمع</button> <button id="xStop">⏹</button>
 <div id="xO" dir="auto" style="white-space:pre-wrap;margin-top:12px"></div>`;
@@ -857,8 +857,29 @@ P.append(c);clear();q('xI').oninput=clear;btn('امسح',clear);
 btn('صحّح كتابتي',async()=>{out('…');try{out(await ask([`The grey guide is "${q('xI').value.trim()}". The dark strokes are the learner's handwriting. Judge them briefly in Egyptian Arabic with one tip.`,{inlineData:{mimeType:'image/png',data:c.toDataURL().split(',')[1]}}]))}catch(e){out(e.message)}})}
 function cal(){P.textContent='';const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center';
 for(let i=34;i>=0;i--){const d=new Date(Date.now()-i*DAY),n=(S.log||{})[d.toLocaleDateString('en-CA')]||0,x=document.createElement('div');x.textContent=d.getDate()+(n?` (${n})`:'');x.style.cssText=`padding:8px 0;border-radius:8px;background:${n?'#8e2d5a':'#eee'};color:${n?'#fff':'#14213d'}`;g.append(x)}P.append(g)}
-function panel(){const m=q('xM').value,pages={lib,pdf,draw,cal};P.textContent='';q('xI').oninput=null;const own=!!pages[m];
-q('xI').hidden=m==='cal'||m==='pdf';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
+function show(d){q('xO').textContent='';const O=q('xO');O.style.whiteSpace='pre-wrap';
+const el=(tag,t,p)=>{const e=document.createElement(tag);e.textContent=t||'';e.dir='auto';p.append(e);return e},list=a=>Array.isArray(a)?a:[];
+const sec=(title,open)=>{const x=el('details','',O);x.open=!!open;x.style.cssText='border:2px solid #f2d3da;border-radius:12px;padding:10px;margin:8px 0';el('summary',title,x).style.fontWeight='bold';return x};
+const line=(x,p,who)=>{const r=el('p',(who?who+': ':'')+x.t+' ',p);btn('🔊',()=>say(x.t),r);el('div',x.m,r).style.opacity='.7'};
+el('h2',d.title,O);el('div',d.detail,sec('📖 شرح بالتفاصيل',1));
+const a=sec('🤔 اسأل نفسك');list(d.ask).forEach(x=>{const y=el('details','',a);el('summary','❓ '+x.q,y);el('p',x.a,y)});
+const e=sec('✨ أمثلة');list(d.examples).forEach(x=>line(x,e));
+if(list(d.conj).length){const c=sec('🔄 التصريف');d.conj.forEach(x=>el('p',x.f+' : '+x.t,c))}
+const n=sec('⚠️ ملاحظات مهمة');list(d.notes).forEach(x=>el('p','• '+x,n));
+const g=sec('💬 محادثة');list(d.dialog).forEach(x=>line(x,g,x.who))}
+function lesson(){q('xI').hidden=false;q('xF').hidden=true;
+let pics=[];const info=document.createElement('p'),upd=()=>info.textContent=pics.length?`🖼️ ${pics.length}`:'';
+const pick=(title,camera)=>{const l=document.createElement('label');l.className='scan';l.textContent=title;const i=document.createElement('input');i.type='file';i.accept='image/*';i.hidden=true;if(camera)i.setAttribute('capture','environment');else i.multiple=true;
+i.onchange=()=>{pics=[...pics,...i.files].slice(0,5);i.value='';upd()};l.append(i);P.append(l)};
+pick('📸 صوّر الدرس',true);pick('🖼️ ارفع صور');btn('امسح الصور',()=>{pics=[];upd()});P.append(info);
+btn('📘 اشرح',async()=>{const t=q('xI').value.trim(),f=pics.length;if(!t&&!f)return out('اكتب القاعدة أو صوّرها');out('…');
+const lg=K===0?'simple Egyptian Arabic':NAMES[K];
+const p=`You are a friendly teacher. Explain this lesson to a learner: "${t||'the lesson shown in the images'}". Reply ONLY with JSON: {"title":"","detail":"detailed step-by-step explanation","ask":[{"q":"","a":""}] (3-4),"examples":[{"t":"sentence in the language being learned","m":"meaning"}] (5-6),"conj":[{"f":"form name","t":"form"}] (empty if not relevant),"notes":["important note or common mistake"] (3-5),"dialog":[{"who":"A","t":"","m":""}] (6-8)}. Write detail, ask, notes and every m in ${lg}. Keep every t in the language being learned.`;
+try{const r=await ask(f?[p,...await Promise.all(pics.map(imgPart))]:p),d=JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1));show(d);
+btn('💾 احفظ',()=>{(S.lessons=S.lessons||[]).unshift(d);S.lessons=S.lessons.slice(0,30);save();P.textContent='';lesson()},q('xO'))}catch(e){out('مقدرتش أجهّز الشرح، جرّب تاني: '+e.message)}});
+(S.lessons||[]).forEach((d,i)=>{const r=document.createElement('p');P.append(r);btn('📘 '+d.title,()=>show(d),r);btn('حذف',()=>{S.lessons.splice(i,1);save();P.textContent='';lesson()},r)})}
+function panel(){const m=q('xM').value,pages={lesson,lib,pdf,draw,cal};P.textContent='';q('xI').oninput=null;const own=!!pages[m];
+q('xI').hidden=m==='cal'||m==='pdf';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',lesson:'اكتب القاعدة أو صوّرها، وأنا هشرحها',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
 q('xPlay').hidden=q('xStop').hidden=own;if(own)pages[m]()}
 q('xM').addEventListener('change',panel);fab.addEventListener('click',panel)})();
 /* مفتاح Groq بيتكتب من زرار 🔑 وبيتحفظ على الجهاز بس، متحطوش في الكود */
