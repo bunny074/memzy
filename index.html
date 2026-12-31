@@ -465,7 +465,7 @@ on('#imp',()=>{const rows=parseCSV($('#csv').value);let n=0;rows.forEach(r=>{if(
 on('.del',(e,i)=>{const dd=D,c=D.c.splice(i,1)[0];save();deck();toast('اتحذف الكارت',()=>{dd.c.splice(i,0,c);save();if(D===dd)deck()})});
 on('#rm',()=>{const idx=S.decks.indexOf(D),dd=D;S.decks.splice(idx,1);save();home();toast('اتحذفت المجموعة',()=>{S.decks.splice(idx,0,dd);save();home()})});
 on('[data-m]',e=>{fresh();const m=e.dataset.m,need=m==='quiz'||m==='exam'?4:m==='match'?2:m==='memory'?3:1;
-if(scope().length<need)return $('#msg').textContent=`محتاج ${need} كروت على الأقل`;
+if((m==='quiz'||m==='exam'?D.c:scope()).length<need)return $('#msg').textContent=`محتاج ${need} كروت على الأقل`;
 if(m==='match')return match();
 if(m==='memory')return memory();
 if(m==='scramble')return scramble(mix(scope()),0,0);
@@ -477,12 +477,12 @@ if(m==='fav'){const v=scope().filter(c=>c.fav);return v.length?srs(mix(v)):$('#m
 if(m==='mix'){MX=true;return step(mix(scope()),0,0,write)}
 if(m==='listen'){if(!window.speechSynthesis)return $('#msg').textContent='النطق مش متاح على الجهاز ده';return write(mix(scope()),0,0,true)}
 if(m==='hard'){const h=scope().filter(c=>c.x>0).sort((a,b)=>b.x-a.x);return h.length?srs(h):$('#msg').textContent='مفيش كروت صعبة لسه'}
-const q=m==='srs'?dueQueue():mix(scope());
+const q=m==='srs'?(scope().some(c=>c.sel)?mix(scope()):dueQueue()):mix(scope());
 if(!q.length)return $('#msg').textContent='مفيش كروت مستحقة دلوقتي. جرّب وضع تاني.';
 ({srs,quiz,write})[m](q,0,0)});
 }
 function memory(){
-const p=mix(D.c).slice(0,6),t=mix(p.flatMap((c,k)=>[{k,t:c.f},{k,t:c.b}]));
+const p=mix(scope()).slice(0,6),t=mix(p.flatMap((c,k)=>[{k,t:c.f},{k,t:c.b}]));
 head('الاقي الجوز: وصّل كل كلمة بمعناها').innerHTML=`<div class="grid">${t.map(x=>`<button class="mc">${esc(x.t)}</button>`).join('')}</div>`;
 let a=null,left=p.length,moves=0,lock=false;
 on('.mc',(e,i)=>{if(lock||e.classList.contains('good')||(a&&a.e===e))return;
@@ -514,7 +514,7 @@ function wsearch(){
 const N=8,seg=w=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(w)].map(x=>x.segment):[...w];
 /* كل اللغات: الكلمات بتتجمع حسب نوع الكتابة، والشبكة بتاخد أكتر نوع موجود */
 const rtl=/[\u0590-\u08FF]/,kind=w=>rtl.test(w)?'r':/\p{Script=Latin}/u.test(w)?'l':/\p{Script=Hangul}/u.test(w)?'k':/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w)?'c':'o',groups={};
-new Set(D.c.map(c=>Q(c).normalize('NFC').replace(/[\u064B-\u0652\u0640]/g,'').trim().toUpperCase())).forEach(w=>{const n=seg(w).length;if(/^[\p{L}\p{M}]+$/u.test(w)&&n>=2&&n<=N)(groups[kind(w)]=groups[kind(w)]||[]).push(w)});
+new Set(scope().map(c=>Q(c).normalize('NFC').replace(/[\u064B-\u0652\u0640]/g,'').trim().toUpperCase())).forEach(w=>{const n=seg(w).length;if(/^[\p{L}\p{M}]+$/u.test(w)&&n>=2&&n<=N)(groups[kind(w)]=groups[kind(w)]||[]).push(w)});
 const ws=(Object.values(groups).sort((a,b)=>b.length-a.length)[0]||[]).slice(0,6),abc=ws.flatMap(seg);
 if(!ws.length)return $('#msg').textContent='لازم تكون فيه كلمات من حرفين لـ ٨ حروف (من غير مسافات) عشان اللعبة دي';
 const g=Array(N*N).fill(''),pos={};
@@ -574,7 +574,7 @@ $('form').onsubmit=e=>{e.preventDefault();if(ok!==undefined)return step(q,i+1,s+
 stop=tick(()=>{if(ok===undefined){late=1;$('form').onsubmit({preventDefault(){}})}});
 }
 function match(){
-const p=mix(D.c).slice(0,5),t=mix(p.flatMap((c,k)=>[{k,t:c.f},{k,t:c.b}]));
+const p=mix(scope()).slice(0,5),t=mix(p.flatMap((c,k)=>[{k,t:c.f},{k,t:c.b}]));
 head('وصّل كل سؤال بإجابته').innerHTML=`<div class="grid">${t.map(x=>`<button class="m">${esc(x.t)}</button>`).join('')}</div>`;
 let a,left=p.length;const start=Date.now();
 on('.m',(e,i)=>{if(!a){a={e,x:t[i]};e.classList.add('p');return}
@@ -623,7 +623,7 @@ if(flip&&(e.key===' '||e.key==='Enter')){e.preventDefault();flip.click();return}
 if(opts.length&&!app.querySelector('#pool')&&/^[1-4]$/.test(e.key)&&opts[+e.key-1])opts[+e.key-1].click()});
 function normTxt(t){return String(t).trim().toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
 function normEn(t){return String(t).toLowerCase().replace(/[^a-z\s]/g,'').trim()}
-function scope(){return D.tf?D.c.filter(c=>c.tag===D.tf):D.c}
+function scope(){const a=D.tf?D.c.filter(c=>c.tag===D.tf):D.c,s=a.filter(c=>c.sel);return s.length?s:a}
 function todayNew(){const d=S.nd3;return d&&d.d===today()?d.n:0}
 function dueQueue(){const lim=S.newLimit===undefined?20:S.newLimit;const left=lim===0?Infinity:Math.max(0,lim-todayNew());let used=0;return scope().filter(c=>c.due<=Date.now()).filter(c=>{if(c.r||c.w)return true;if(used<left){used++;return true}return false})}
 function sel(a,b){return String(a)===String(b)?' selected':''}
@@ -777,6 +777,37 @@ const pickHome=home;
 home=function(){pickHome();const n=todayPick().length;if(!n)return;
 $('.decks').previousElementSibling.insertAdjacentHTML('beforebegin',`<div class="sec"><button id="tdh" class="box">⭐ كلمات النهارده (${n})</button></div>`);
 $('#tdh').onclick=()=>{fresh();D=null;srs(mix(todayPick()))}};
+/* معاينة الكروت + وضع ادرس + ملاحظاتي */
+function learn(d){const total=d.c.length,q=mix(d.c),missed=new Set();let done=0;
+const step=()=>{if(!q.length)return end(`برافو! خلصت ${total} كلمة 🎉`);
+const c=q[0],o=mix([A(c),...mix([...new Set(d.c.map(A))].filter(x=>x!==A(c))).slice(0,3)]);
+head(missed.has(c)?'🔁 يلا نحاول تاني':`ادرس: ${done} من ${total}`,done/total).innerHTML=`<div class="index">${qh(c)}</div><p id="fb" role="status"></p>${o.map(x=>`<button class="o" style="width:100%;margin:5px 0">${esc(x)}</button>`).join('')}`;
+let picked=false;
+on('.o',(e,i)=>{if(picked)return;picked=true;const ok=o[i]===A(c);e.classList.add(ok?'good':'bad');app.querySelectorAll('.o')[o.indexOf(A(c))].classList.add('good');
+$('#fb').textContent=ok?'برافو! ✅':'مش دي، هنرجعلها تاني';q.shift();miss(c,ok?-1:2);if(ok)done++;else{missed.add(c);q.splice(Math.min(3,q.length),0,c)}mark();
+const x=$('#fb');setTimeout(()=>{if(x.isConnected)step()},ok?800:1800)})};
+step()}
+const lookDeck=deck;
+deck=function(){lookDeck();if(!D.c.length)return;const d=D,h=app.querySelector('.grid');
+h.insertAdjacentHTML('beforebegin',`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-bottom:10px">${d.c.slice(0,20).map((c,i)=>`<button class="index pv" data-i="${i}" style="flex:0 0 88%;scroll-snap-align:center">${qh(c)}</button>`).join('')}</div><button id="lrn" class="p" style="width:100%;margin-bottom:10px">🎓 ادرس</button>`);
+on('.pv',(e,i)=>{const c=d.c[i],back=!e.dataset.b;e.dataset.b=back?'1':'';e.innerHTML=back?esc(A(c)):qh(c)});
+$('#lrn').onclick=()=>{fresh();learn(d.c.some(c=>c.sel)?{c:d.c.filter(c=>c.sel)}:d)}};
+function notes(){view(`<button id="back">رجوع</button><h1>📝 ملاحظاتي لكروت</h1><p>اكتب كل معلومة في سطر كده: الكلمة : معناها</p><input id="nn" placeholder="اسم المجموعة"><textarea id="nt" rows="8" dir="auto"></textarea><button id="mk" class="p" style="width:100%">✨ حوّلها لكروت وملخص</button><div id="sm" role="status"></div>`);
+on('#back',()=>home());
+$('#mk').onclick=()=>{const rows=parseAny($('#nt').value);if(!rows.length)return toast('اكتب سطر واحد على الأقل بالشكل ده');
+const n=$('#nn').value.trim()||'ملاحظاتي';S.decks.push({n,c:rows.map(r=>({f:r[0],b:r[1],due:0,iv:0}))});save();$('#mk').disabled=true;
+$('#sm').innerHTML=`<h2>الملخص</h2><ul>${rows.map(r=>`<li><span><b>${esc(r[0])}</b>: ${esc(r[1])}</span></li>`).join('')}</ul><p class="good">اتعملت مجموعة «${esc(n)}» فيها ${rows.length} كارت</p>`}}
+const noteHome=home;
+home=function(){noteHome();$('.decks').previousElementSibling.insertAdjacentHTML('beforebegin','<div class="sec"><button id="nts" class="box">📝 ملاحظاتي لكروت</button></div>');$('#nts').onclick=notes};
+/* الأقسام تشتغل على المحدد، ولو مفيش تحديد تشتغل على الكل */
+const selDeck=deck;
+deck=function(){selDeck();const d=D,boxes=[...app.querySelectorAll('.sel-c')];if(!boxes.length)return;
+app.querySelector('.grid').insertAdjacentHTML('beforebegin','<p id="scn" role="status"></p><div class="row" style="margin-bottom:10px"><button id="sall">☑️ حدد كلمات الكل</button><button id="snone">✖️ شيل التحديد</button></div>');
+const info=()=>{const n=d.c.filter(c=>c.sel).length;$('#scn').textContent=n?`الأقسام هتشتغل على ${n} كلمة محددة`:`الأقسام هتشتغل على كل الكلمات (${d.c.length})`};
+const set=(b,v)=>{b.checked=v;const c=d.c[+b.dataset.i];if(v)c.sel=1;else delete c.sel};
+boxes.forEach(b=>{b.checked=!!d.c[+b.dataset.i].sel;b.onchange=()=>{set(b,b.checked);save();info()}});
+$('#sall').onclick=()=>{boxes.forEach(b=>set(b,true));save();info()};
+$('#snone').onclick=()=>{boxes.forEach(b=>set(b,false));save();info()};info()};
 /* التذكير اليومي */
 function notify(msg){const fallback=()=>toast(msg);
 if(!('Notification' in window)||Notification.permission!=='granted')return fallback();
