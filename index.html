@@ -758,6 +758,18 @@ const qs=$('#qs');if(qs)qs.onclick=()=>{const f=$('#qf').value.trim(),b=$('#qb')
 };
 const baseDeck=deck;
 deck=function(){S.lastDeck=D.n;save();baseDeck()};
+/* كلمات النهارده: المستخدم يختارها بنفسه */
+const todayPick=()=>S.decks.flatMap(d=>d.c.filter(c=>c.td===today()));
+const pickDeck=deck;
+deck=function(){pickDeck();
+$('#bdel').parentElement.insertAdjacentHTML('beforebegin','<button id="tdy" class="p" style="width:100%;margin-top:8px">⭐ راجع المحدد النهارده</button>');
+$('#tdy').onclick=()=>{const v=[...app.querySelectorAll('.sel-c:checked')].map(x=>D.c[+x.dataset.i]);
+if(!v.length)return toast('علّم على الكلمات اللي عايزها الأول');
+v.forEach(c=>c.td=today());save();fresh();srs([...v])}};
+const pickHome=home;
+home=function(){pickHome();const n=todayPick().length;if(!n)return;
+$('.decks').previousElementSibling.insertAdjacentHTML('beforebegin',`<div class="sec"><button id="tdh" class="box">⭐ كلمات النهارده (${n})</button></div>`);
+$('#tdh').onclick=()=>{fresh();D=null;srs(mix(todayPick()))}};
 /* التذكير اليومي */
 function notify(msg){const fallback=()=>toast(msg);
 if(!('Notification' in window)||Notification.permission!=='granted')return fallback();
