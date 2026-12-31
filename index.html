@@ -506,17 +506,21 @@ $('#res').className=ok?'good':'bad';$('#res').textContent=ok?'صح':'الإجا�
 e.textContent='التالي'});
 }
 function wsearch(){
-const N=8,ws=[...new Set(D.c.map(c=>c.f.trim().toUpperCase()).filter(w=>/^[A-Z]{2,8}$/.test(w)))].slice(0,6);
-if(!ws.length)return $('#msg').textContent='لازم تكون فيه كلمات إنجليزي (حروف بس) عشان اللعبة دي';
+const N=8,seg=w=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(w)].map(x=>x.segment):[...w];
+/* كل اللغات: الكلمات بتتجمع حسب نوع الكتابة، والشبكة بتاخد أكتر نوع موجود */
+const rtl=/[\u0590-\u08FF]/,kind=w=>rtl.test(w)?'r':/\p{Script=Latin}/u.test(w)?'l':/\p{Script=Hangul}/u.test(w)?'k':/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w)?'c':'o',groups={};
+new Set(D.c.map(c=>Q(c).normalize('NFC').replace(/[\u064B-\u0652\u0640]/g,'').trim().toUpperCase())).forEach(w=>{const n=seg(w).length;if(/^[\p{L}\p{M}]+$/u.test(w)&&n>=2&&n<=N)(groups[kind(w)]=groups[kind(w)]||[]).push(w)});
+const ws=(Object.values(groups).sort((a,b)=>b.length-a.length)[0]||[]).slice(0,6),abc=ws.flatMap(seg);
+if(!ws.length)return $('#msg').textContent='لازم تكون فيه كلمات من حرفين لـ ٨ حروف (من غير مسافات) عشان اللعبة دي';
 const g=Array(N*N).fill(''),pos={};
 ws.forEach(w=>{for(let t=0;t<200&&!pos[w];t++){const d=Math.random()<.5?[1,0]:[0,1],r=Math.random()*N|0,c0=Math.random()*N|0,idx=[];
-for(let k=0;k<w.length;k++){const rr=r+d[1]*k,cc=c0+d[0]*k;if(rr>=N||cc>=N)break;const j=rr*N+cc;if(g[j]&&g[j]!==w[k])break;idx.push(j)}
-if(idx.length===w.length){idx.forEach((j,k)=>g[j]=w[k]);pos[w]=idx}}});
+const L=seg(w);for(let k=0;k<L.length;k++){const rr=r+d[1]*k,cc=c0+d[0]*k;if(rr>=N||cc>=N)break;const j=rr*N+cc;if(g[j]&&g[j]!==L[k])break;idx.push(j)}
+if(idx.length===L.length){idx.forEach((j,k)=>g[j]=L[k]);pos[w]=idx}}});
 const list=ws.filter(w=>pos[w]);
 if(!list.length)return $('#msg').textContent='جرّب تاني';
-const grid=g.map(ch=>ch||String.fromCharCode(65+(Math.random()*26|0)));
+const grid=g.map(ch=>ch||abc[Math.random()*abc.length|0]);
 let sel=[],found=new Set();
-head(`دوّر على ${list.length} كلمات`).innerHTML=`<div class="ws">${grid.map(ch=>`<button class="wc">${ch}</button>`).join('')}</div><p>${list.map(w=>`<span class="wt" data-w="${w}">${w}</span>`).join(' ')}</p>`;
+head(`دوّر على ${list.length} كلمات`).innerHTML=`<div class="ws" style="direction:${ws.some(w=>rtl.test(w))?'rtl':'ltr'}">${grid.map(ch=>`<button class="wc">${ch}</button>`).join('')}</div><p>${list.map(w=>`<span class="wt" data-w="${w}">${w}</span>`).join(' ')}</p>`;
 on('.wc',(e,i)=>{
 if(e.classList.contains('found'))return;
 const at=sel.indexOf(i);
