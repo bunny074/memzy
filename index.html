@@ -544,10 +544,17 @@ x.insertAdjacentHTML('beforeend',`<p>صح من أول مرة: ${W.size-bad.lengt
 on('#again',()=>{fresh();srs(mix(bad))})}
 function srs(q){
 if(!q.length)return end('برافو، خلصت مراجعة النهارده');
-const c=q[0];head(`باقي ${q.length}`).innerHTML=`<button class="index">${qh(c)}</button><p>اضغط على الكارت عشان تقلبه (أو مسافة)</p><button id="say">🔊 اسمع</button>`;
-$('#say').onclick=()=>say($('.index').textContent);
-on('.index',e=>{e.textContent=A(c);e.classList.add('flip');$('#x').insertAdjacentHTML('beforeend',extra(c));e.nextElementSibling.outerHTML='<div class="row"><button class="r bad">نسيت</button><button class="r">صعب</button><button class="r good">سهل</button></div>';
-on('.r',(_,g)=>{q.shift();miss(c,g===0?2:g===1?1:-1);if(g===0){c.iv=0;c.due=0;q.push(c)}else{c.iv=g===1?Math.max(1,Math.round(c.iv*1.2)):Math.max(3,Math.round(c.iv*2.5));c.due=Date.now()+c.iv*DAY}mark();srs(q)});e.onclick=null});
+const c=q[0];head(`باقي ${q.length}`).innerHTML=`<button class="index">${qh(c)}</button><p>دوس على الكارت تقلبه، ودوس تاني ترجعه</p><button id="say">🔊 اسمع</button>`;
+const card=$('.index'),front=card.innerHTML;let back=false,shown=false;
+$('#say').onclick=()=>say(card.textContent);
+card.onclick=()=>{back=!back;if(back){card.textContent=A(c);card.classList.add('flip')}else{card.innerHTML=front;card.classList.remove('flip')}
+if(shown)return;shown=true;
+const days=g=>Math.min(365,g>=4?g*2**(c.ez||0):g);
+const names=['نسيت','صعب جدًا','صعب','كويس','سهل','سهل خالص'];
+$('#x').insertAdjacentHTML('beforeend',extra(c)+`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${names.map((n,g)=>`<button class="r${g===0?' bad':g>=4?' good':''}">${n}<br><small>${g?days(g)+' يوم':'دلوقتي'}</small></button>`).join('')}</div>`);
+on('.r',(_,g)=>{q.shift();miss(c,g===0?2:g===1?1:g===2?0:-1);
+if(g===0){c.iv=0;c.due=0;c.ez=0;q.push(c)}else{c.iv=days(g);c.due=Date.now()+c.iv*DAY;c.ez=g>=4?(c.ez||0)+1:0}
+mark();srs(q)})};
 }
 function quiz(q,i,s){
 if(i>=q.length)return end(`نتيجتك ${s} من ${q.length}`);
@@ -611,8 +618,8 @@ else toast(`عندك ${n} كارت مستنيين مراجعة`)}
 document.addEventListener('keydown',e=>{
 if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
 const rate=app.querySelectorAll('.r'),flip=app.querySelector('button.index'),opts=app.querySelectorAll('.o');
-if(rate.length&&/^[1-3]$/.test(e.key)){rate[+e.key-1].click();return}
-if(flip&&!rate.length&&(e.key===' '||e.key==='Enter')){e.preventDefault();flip.click();return}
+if(rate.length&&/^[1-6]$/.test(e.key)){rate[+e.key-1].click();return}
+if(flip&&(e.key===' '||e.key==='Enter')){e.preventDefault();flip.click();return}
 if(opts.length&&!app.querySelector('#pool')&&/^[1-4]$/.test(e.key)&&opts[+e.key-1])opts[+e.key-1].click()});
 function normTxt(t){return String(t).trim().toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
 function normEn(t){return String(t).toLowerCase().replace(/[^a-z\s]/g,'').trim()}
