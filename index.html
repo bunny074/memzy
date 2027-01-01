@@ -305,7 +305,21 @@ const t=r.response.text(),a=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')
 list.forEach((k,i)=>{trQ.delete(k);if(a[i])T[k]=a[i]});localStorage.setItem(TK,JSON.stringify(T));walk(document.body)}
 catch(e){failed=1;console.error(e)}
 busy=0;if(trQ.size&&!failed){busy=1;setTimeout(flush,300)}}
-const X=new Map(),XP=[];if(K>=1&&K<=14)String.raw`كارت مستنيك|cards waiting|복습할 카드
+const X=new Map(),XP=[];if(K>=1&&K<=14)String.raw`أداة الحفظ|Memorizing tool|암기 도구|暗記ツール|背诵工具|Outil de mémorisation|Herramienta para memorizar|Auswendig-lern-Werkzeug|Заучивание|Ezber aracı|Strumento per memorizzare|Ferramenta de memorização|Alat hafalan|Uit het hoofd leren|Công cụ học thuộc
+الصق محادثة أو موضوع، وأنا هحفّظك الجمل|Paste a conversation or topic and I’ll help you memorize its sentences|대화나 글을 붙여넣으면 문장을 외우게 도와줄게요|会話や文章を貼り付けると、文を覚えるお手伝いをします|粘贴对话或文章，我帮你背下句子|Collez un dialogue ou un texte, je vous aide à mémoriser les phrases|Pega una conversación o un tema y te ayudo a memorizar las frases|Füge ein Gespräch oder einen Text ein, ich helfe dir, die Sätze zu lernen|Вставьте диалог или текст, и я помогу выучить предложения|Bir konuşma veya metin yapıştır, cümleleri ezberleteyim|Incolla un dialogo o un testo e ti aiuto a memorizzare le frasi|Cole uma conversa ou um texto e eu ajudo a decorar as frases|Tempel percakapan atau topik, aku bantu menghafal kalimatnya|Plak een gesprek of tekst en ik help je de zinnen te onthouden|Dán đoạn hội thoại hoặc bài viết, mình giúp bạn học thuộc các câu
+🧠 ابدأ الحفظ|🧠 Start memorizing|🧠 암기 시작|🧠 暗記を始める|🧠 开始背诵|🧠 Commencer|🧠 Empezar a memorizar|🧠 Lernen starten|🧠 Начать заучивать|🧠 Ezbere başla|🧠 Inizia a memorizzare|🧠 Começar a decorar|🧠 Mulai menghafal|🧠 Begin met leren|🧠 Bắt đầu học thuộc
+الصق المحادثة أو الموضوع الأول|Paste the conversation or topic first|먼저 대화나 글을 붙여넣으세요|先に会話や文章を貼り付けてください|请先粘贴对话或文章|Collez d’abord le dialogue ou le texte|Primero pega la conversación o el tema|Füge zuerst das Gespräch oder den Text ein|Сначала вставьте диалог или текст|Önce konuşmayı veya metni yapıştır|Prima incolla il dialogo o il testo|Primeiro cole a conversa ou o texto|Tempel dulu percakapan atau topiknya|Plak eerst het gesprek of de tekst|Hãy dán hội thoại hoặc bài viết trước
+جملة {} من {}|Sentence {} of {}|문장 {}/{}|文 {}/{}|句子 {}/{}|Phrase {} sur {}|Frase {} de {}|Satz {} von {}|Предложение {} из {}|Cümle {}/{}|Frase {} di {}|Frase {} de {}|Kalimat {} dari {}|Zin {} van {}|Câu {}/{}
+1) اقرا واسمع وكرر|1) Read, listen and repeat|1) 읽고 듣고 따라 하기|1) 読んで聞いて繰り返す|1) 读、听、跟读|1) Lisez, écoutez, répétez|1) Lee, escucha y repite|1) Lesen, hören, nachsprechen|1) Прочитайте, послушайте, повторите|1) Oku, dinle, tekrar et|1) Leggi, ascolta e ripeti|1) Leia, ouça e repita|1) Baca, dengar, ulangi|1) Lees, luister, herhaal|1) Đọc, nghe và nhắc lại
+2) رتّب الكلمات|2) Put the words in order|2) 단어 순서 맞추기|2) 単語を並べ替える|2) 排列单词|2) Remettez les mots en ordre|2) Ordena las palabras|2) Wörter ordnen|2) Расставьте слова по порядку|2) Kelimeleri sırala|2) Riordina le parole|2) Coloque as palavras em ordem|2) Susun kata-katanya|2) Zet de woorden op volgorde|2) Sắp xếp các từ
+3) قولها من أول حرف|3) Say it from the first letters|3) 첫 글자 보고 말하기|3) 頭文字を見て言う|3) 看首字母背出来|3) Dites-la avec les initiales|3) Dila con las iniciales|3) Mit Anfangsbuchstaben aufsagen|3) Произнесите по первым буквам|3) İlk harflerden söyle|3) Dilla dalle iniziali|3) Diga pelas iniciais|3) Ucapkan dari huruf pertama|3) Zeg de zin met de beginletters|3) Đọc từ chữ cái đầu
+4) اكتبها من الذاكرة|4) Write it from memory|4) 외워서 쓰기|4) 記憶を頼りに書く|4) 默写|4) Écrivez-la de mémoire|4) Escríbela de memoria|4) Aus dem Gedächtnis schreiben|4) Напишите по памяти|4) Ezberden yaz|4) Scrivila a memoria|4) Escreva de memória|4) Tulis dari ingatan|4) Schrijf uit je hoofd|4) Viết lại theo trí nhớ
+اظهر الجملة|Show the sentence|문장 보기|文を表示|显示句子|Afficher la phrase|Mostrar la frase|Satz zeigen|Показать предложение|Cümleyi göster|Mostra la frase|Mostrar a frase|Tampilkan kalimat|Toon de zin|Hiện câu
+تخطي|Skip|건너뛰기|スキップ|跳过|Passer|Saltar|Überspringen|Пропустить|Geç|Salta|Pular|Lewati|Overslaan|Bỏ qua
+مش مظبوطة، جرّب تاني|Not quite, try again|틀렸어요, 다시 해보세요|惜しい、もう一度|不对，再试一次|Pas tout à fait, réessayez|No es así, prueba otra vez|Nicht ganz, versuch es noch einmal|Не совсем, попробуйте ещё раз|Olmadı, tekrar dene|Non proprio, riprova|Quase, tente de novo|Belum tepat, coba lagi|Niet helemaal, probeer opnieuw|Chưa đúng, thử lại
+مش مظبوطة، هنعيدها تاني|Not quite, we’ll repeat it later|틀렸어요, 나중에 다시 할게요|惜しい、後でもう一度|不对，稍后再练一次|Pas tout à fait, on la reprendra|No es así, la repetiremos|Nicht ganz, der Satz kommt wieder|Не совсем, повторим позже|Olmadı, sonra tekrar edeceğiz|Non proprio, la ripeteremo|Quase, vamos repetir depois|Belum tepat, nanti diulang|Niet helemaal, we herhalen hem|Chưa đúng, sẽ ôn lại sau
+🎉 حفظت كل الجمل!|🎉 You memorized every sentence!|🎉 모든 문장을 외웠어요!|🎉 すべての文を覚えました！|🎉 所有句子都背下来了！|🎉 Toutes les phrases sont mémorisées !|🎉 ¡Memorizaste todas las frases!|🎉 Alle Sätze gelernt!|🎉 Все предложения выучены!|🎉 Tüm cümleleri ezberledin!|🎉 Hai memorizzato tutte le frasi!|🎉 Você decorou todas as frases!|🎉 Semua kalimat sudah hafal!|🎉 Je kent alle zinnen!|🎉 Bạn đã thuộc hết các câu!
+كارت مستنيك|cards waiting|복습할 카드
 🔥 أيام متتالية: {}|🔥 Streak: {}|🔥 연속 학습: {}|🔥 連続日数: {}|🔥 连续天数: {}|🔥 Série : {}|🔥 Racha: {}|🔥 Serie: {}|🔥 Дней подряд: {}|🔥 Seri: {}|🔥 Serie: {}|🔥 Sequência: {}|🔥 Beruntun: {}|🔥 Reeks: {}|🔥 Chuỗi ngày: {}
 هدف النهارده: {} من {}|Today’s goal: {} of {}|오늘 목표: {}/{}|今日の目標: {}/{}|今日目标: {}/{}|Objectif du jour : {}/{}|Meta de hoy: {} de {}|Tagesziel: {} von {}|Цель дня: {} из {}|Günlük hedef: {}/{}|Obiettivo di oggi: {} di {}|Meta de hoje: {} de {}|Target hari ini: {} dari {}|Doel van vandaag: {} van {}|Mục tiêu hôm nay: {}/{}
 {} كارت، {} للمراجعة|{} cards, {} due|카드 {}장, 복습 {}장|カード{}枚・復習{}枚|{}张卡片，{}张待复习|{} cartes, {} à réviser|{} tarjetas, {} por repasar|{} Karten, {} fällig|Карточек: {}, повторить: {}|{} kart, {} tekrar|{} carte, {} da ripassare|{} cartões, {} a revisar|{} kartu, {} perlu diulang|{} kaarten, {} te herhalen|{} thẻ, {} cần ôn
@@ -1352,7 +1366,7 @@ toast(`اتدمجت «${o.n}»`,()=>{cur.c=before;S.decks.splice(at,0,o);save();
 (()=>{const fab=document.createElement('button');fab.textContent='✨';fab.setAttribute('aria-label','AI');fab.style.cssText='position:fixed;bottom:16px;left:16px;z-index:50;font-size:24px';
 const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto;padding:16px;background:#fff;color:#14213d';
 box.innerHTML=`<button id="xC">إغلاق</button>
-<select id="xM"><option value="chat">اسأل المدرس</option><option value="essay">تصحيح مقال</option><option value="level">مقال حسب المستوى</option><option value="story">قصة أو حوار</option><option value="say">تقييم النطق</option><option value="explain">شرح قاعدة أو مصطلح</option><option value="words">اقترح ١٠ كلمات</option><option value="mine">قصة من كلماتك</option><option value="exam">امتحان من صورة</option><option value="hand">صحّح كتابتي</option><option value="lesson">شرح درس</option><option value="lib">المكتبة والقارئ</option><option value="pdf">PDF لكروت</option><option value="draw">تدريب الكتابة</option><option value="cal">تقويم المذاكرة</option></select>
+<select id="xM"><option value="chat">اسأل المدرس</option><option value="essay">تصحيح مقال</option><option value="level">مقال حسب المستوى</option><option value="story">قصة أو حوار</option><option value="memo">أداة الحفظ</option><option value="say">تقييم النطق</option><option value="explain">شرح قاعدة أو مصطلح</option><option value="words">اقترح ١٠ كلمات</option><option value="mine">قصة من كلماتك</option><option value="exam">امتحان من صورة</option><option value="hand">صحّح كتابتي</option><option value="lesson">شرح درس</option><option value="lib">المكتبة والقارئ</option><option value="pdf">PDF لكروت</option><option value="draw">تدريب الكتابة</option><option value="cal">تقويم المذاكرة</option></select>
 <p id="xH"></p><textarea id="xI" rows="5" dir="auto" style="width:100%"></textarea>
 <input type="file" id="xF" accept="image/*" hidden><button id="xGo">ابعت</button> <button id="xMic">🎤 سجّل</button> <button id="xPlay">🔊 اسمع</button> <button id="xStop">⏹</button>
 <div id="xO" dir="auto" style="white-space:pre-wrap;margin-top:12px"></div>`;
@@ -1441,8 +1455,49 @@ d.lines.forEach(x=>{const r=add('div','',box);r.style.cssText='margin:10px 0;bor
 O.append(box)}
 catch(e){out(tr('مقدرتش أكتب المقال، جرّب تاني')+(e.message==='AI'?'':': '+e.message))}
 go.disabled=false})}
-function panel(){const m=q('xM').value,pages={lesson,lib,pdf,draw,cal,level};P.textContent='';q('xI').oninput=null;const own=!!pages[m];
-q('xI').hidden=m==='cal'||m==='pdf'||m==='level';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={level:'اختار اللغة والمستوى، والتطبيق هيكتب المقال',lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',lesson:'اكتب القاعدة أو صوّرها، وأنا هشرحها',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
+/* أداة الحفظ: كل جملة على ٤ مراحل، واللي تغلط فيها ترجع في الآخر */
+function memo(){
+const words=x=>/[\u3040-\u30FF\u4E00-\u9FFF]/.test(x)&&window.Intl&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(x)].map(v=>v.segment).filter(v=>v.trim()):x.split(/\s+/).filter(Boolean);
+const norm=x=>x.normalize('NFC').toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[\p{P}\p{S}\s]/gu,'');
+const split=t=>t.split('\n').flatMap(line=>{const m=line.match(/^\s*([^:：.!?؟]{1,20})[:：]\s*(?!\d)(.+)$/),who=m?m[1].trim():'',body=(m?m[2]:line).trim();
+const parts=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'sentence'}).segment(body)].map(v=>v.segment):body.split(/(?<=[.!?؟。！？])/);
+return parts.map(x=>x.trim()).filter(x=>norm(x)).map(x=>({who,x}))});
+const text=(tag,t,to,raw)=>{const e=document.createElement(tag);if(raw){e.dataset.raw='';e.dir='auto'}e.textContent=t;to.append(e);return e};
+const start=()=>{P.textContent='';q('xI').hidden=false;q('xH').hidden=false;
+if(!q('xI').value)q('xI').value=S.memo||'';
+btn('🧠 ابدأ الحفظ',()=>{const t=q('xI').value.trim(),all=split(t);if(!all.length)return out('الصق المحادثة أو الموضوع الأول');
+S.memo=t.slice(0,8000);save();out('');q('xI').hidden=true;q('xH').hidden=true;
+run(all.map((v,i)=>({...v,i,step:0})),all.length)})};
+const run=(queue,total)=>{P.textContent='';out('');
+btn('رجوع',start);
+if(!queue.length){text('h2','🎉 حفظت كل الجمل!',P);return}
+const c=queue[0],go=()=>run(queue,total),next=()=>{c.step++;if(c.step>3)queue.shift();go()};
+text('p',`جملة ${c.i+1} من ${total}`,P);
+text('b',['1) اقرا واسمع وكرر','2) رتّب الكلمات','3) قولها من أول حرف','4) اكتبها من الذاكرة'][c.step],P);
+const box=text('div','',P);box.style.cssText='font-size:1.25rem;margin:12px 0;overflow-wrap:anywhere';
+if(c.who)text('small',c.who,box,1).style.display='block';
+const res=document.createElement('p');res.setAttribute('role','status');
+const listen=()=>btn('🔊',()=>say(c.x));
+if(c.step===0){text('div',c.x,box,1);listen();
+btn('المعنى',async e=>{const b=e.target;b.disabled=true;const m=text('p','…',box,1);try{m.textContent=await ask(`Translate into ${LG} (into English if it is already in that language). Reply with the translation only:\n${c.x}`)}catch(x){m.textContent=x.message;b.disabled=false}});
+btn('التالي',next)}
+else if(c.step===1){const w=words(c.x);if(w.length<2){c.step=2;return go()}
+const picked=[],line=text('div',' ',box,1),pool=text('div','',box);pool.dir='auto';line.style.minHeight='2em';
+const order=mix(w.map((_,k)=>k));if(order.every((k,j)=>k===j))order.reverse();
+const chips=order.map(k=>{const b=btn(w[k],()=>{b.disabled=true;b.style.opacity='.3';picked.push(w[k]);line.textContent=picked.join(/\s/.test(c.x)?' ':'');
+if(picked.length===w.length){if(norm(picked.join(''))===norm(c.x)){res.textContent='صح 👏';chips.forEach(v=>v.disabled=true);setTimeout(()=>{if(line.isConnected)next()},800)}else{res.textContent='مش مظبوطة، جرّب تاني';setTimeout(()=>{if(line.isConnected)go()},1200)}}},pool);b.dataset.raw='';return b});
+btn('تخطي',next);P.append(res)}
+else if(c.step===2){const hint=text('div',words(c.x).map(v=>{const g=[...v];return g[0]+g.slice(1).join('').replace(/[\p{L}\p{M}\p{N}]/gu,'_')}).join(' '),box,1);
+btn('اظهر الجملة',()=>hint.textContent=c.x);listen();btn('التالي',next)}
+else{const a=document.createElement('textarea');a.rows=3;a.dir='auto';a.style.width='100%';a.placeholder='اكتب هنا…';box.append(a);
+btn('تأكيد',e=>{if(!a.value.trim())return;e.target.disabled=true;
+if(norm(a.value)===norm(c.x)){res.textContent='صح 👏';queue.shift()}
+else{res.textContent='مش مظبوطة، هنعيدها تاني';text('p',c.x,P,1);queue.shift();c.step=1;queue.push(c)}
+btn('التالي',go)});
+btn('تخطي',()=>{queue.shift();go()});P.append(res)}};
+start()}
+function panel(){const m=q('xM').value,pages={lesson,lib,pdf,draw,cal,level,memo};P.textContent='';q('xI').oninput=null;const own=!!pages[m];
+q('xH').hidden=false;q('xI').hidden=m==='cal'||m==='pdf'||m==='level';if(own){q('xGo').hidden=true;q('xMic').hidden=true;q('xF').hidden=true;q('xH').textContent={memo:'الصق محادثة أو موضوع، وأنا هحفّظك الجمل',level:'اختار اللغة والمستوى، والتطبيق هيكتب المقال',lib:'الصق نص أو درس واحفظه',pdf:'ارفع PDF (أول ١٠ صفحات)',draw:'اكتب حرف أو كلمة، وبعدين اكتب فوقها بصباعك',lesson:'اكتب القاعدة أو صوّرها، وأنا هشرحها',cal:'آخر ٣٥ يوم، والرقم هو عدد الكروت'}[m]}
 if(m==='level')box.insertBefore(P,q('xO'));else box.append(P);q('xI').rows=m==='level'?2:5;q('xPlay').hidden=q('xStop').hidden=own;if(own)pages[m]()}
 q('xM').addEventListener('change',panel);fab.addEventListener('click',panel)})();
 /* مفتاح Groq بيتكتب من زرار 🔑 وبيتحفظ على الجهاز بس، متحطوش في الكود */
